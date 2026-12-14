@@ -12,7 +12,7 @@ export default function MyBookings() {
   const load = () =>
     getMyBookings()
       .then((list) => setBookings([...list].sort((a, b) => b.id - a.id)))
-      .catch(() => setError("Could not load your bookings"))
+      .catch(() => setError("Could not load your bookings. Please log in again."))
       .finally(() => setLoading(false));
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function MyBookings() {
 
       {error && <div className="alert alert-danger">{error}</div>}
       {loading && <p>Loading...</p>}
-      {!loading && bookings.length === 0 && (
+      {!loading && !error && bookings.length === 0 && (
         <p>
           You have no bookings yet. <Link to="/">Browse events</Link>
         </p>
@@ -59,7 +59,7 @@ export default function MyBookings() {
                 <div className="text-muted small">
                   {b.event.venue} &middot; {formatDateTime(b.event.dateTime)}
                 </div>
-                <div>Seats: {b.seats.join(", ")}</div>
+                <div>Seats: {b.seats.length ? b.seats.join(", ") : "released"}</div>
                 <div>
                   Total: <strong>₹{b.totalAmount}</strong>{" "}
                   <span className={"badge " + (b.status === "CONFIRMED" ? "bg-success" : "bg-secondary")}>
