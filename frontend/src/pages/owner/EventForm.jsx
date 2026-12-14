@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { createEvent, getMyEvent, updateEvent } from "../../api/ownerApi";
 import { errorMessage, imageUrl } from "../../api/axios";
-import { EVENT_TYPES } from "./eventLabels";
+import { EVENT_TYPES, formatDateTime, typeLabel } from "./eventLabels";
+import { PLACEHOLDER_POSTER } from "../user/helpers";
+import "./owner.css";
+import "../user/user.css";
 
 const EMPTY = {
   title: "", type: "MOVIE", description: "", language: "", venue: "",
@@ -22,6 +25,7 @@ export default function EventForm() {
   const [loading, setLoading] = useState(isEdit);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [dragging, setDragging] = useState(false);
 
   // Edit mode: load the existing event into the form.
   useEffect(() => {
@@ -46,8 +50,15 @@ export default function EventForm() {
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  function onImageChange(e) {
-    const file = e.target.files[0];
+  const onImageChange = (e) => pickImage(e.target.files[0]);
+
+  function onDrop(e) {
+    e.preventDefault();
+    setDragging(false);
+    pickImage(e.dataTransfer.files[0]);
+  }
+
+  function pickImage(file) {
     setError("");
     if (!file) return;
     if (!file.type.startsWith("image/")) {
@@ -82,17 +93,23 @@ export default function EventForm() {
   }
 
   if (loading) {
-    return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>;
+    return (
+      <div className="cb-page">
+        <div className="cb-skeleton cb-skeleton-line" style={{ width: "25%", height: "2rem" }} />
+        <div className="cb-skeleton mt-3" style={{ height: 420 }} />
+      </div>
+    );
   }
 
   const totalSeats = (Number(form.rows) || 0) * (Number(form.seatsPerRow) || 0);
 
   return (
-    <>
-      <h2 className="mb-3">{isEdit ? "Edit event" : "Add a new event"}</h2>
-      {error && <div className="alert alert-danger">{error}</div>}
+    <div className="cb-page">
+      <Link to="/owner/dashboard" className="cb-back-link">&larr; Back to dashboard</Link>
+      <h2 className="cb-section-title mt-2 mb-3">{isEdit ? "Edit event" : "Add a new event"}</h2>
+      {error && <div key={error} className="alert alert-danger cb-shake">{error}</div>}
 
-      <form onSubmit={onSubmit} className="card card-body shadow-sm">
+      <form onSubmit={onSubmit} className="cb-card p-3 p-md-4">
         <div className="row g-4">
           <div className="col-md-8">
             <div className="row g-3">
@@ -148,13 +165,33 @@ export default function EventForm() {
             <label className="form-label" htmlFor="image">
               Poster image {isEdit && <small className="text-muted">(leave empty to keep current)</small>}
             </label>
-            <input id="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"
-                   className="form-control mb-3" onChange={onImageChange} />
-            {preview ? (
-              <img className="poster-preview w-100" src={preview} alt="Poster preview" />
-            ) : (
-              <div className="border rounded text-muted text-center py-5">No image selected</div>
-            )}
+            <div
+              className={"cb-drop" + (dragging ? " dragging" : "")}
+              onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+            >
+              <input id="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={onImageChange} />
+              <div className="cb-drop-icon" aria-hidden="true">🖼️</div>
+              <div className="fw-semibold mt-2">{imageFile ? imageFile.name : "Drag & drop a poster"}</div>
+              <small className="text-muted">or click to browse · JPG, PNG, WEBP, GIF · max 5 MB</small>
+            </div>
+
+            <div className="cb-preview-label">Live preview</div>
+            <div className="cb-preview-card">
+              <article className="cb-event-card">
+                <div className="cb-poster">
+                  <img src={preview || PLACEHOLDER_POSTER} alt="Poster preview" />
+                  <span className="badge cb-type">{typeLabel(form.type)}</span>
+                  {form.price !== "" && <span className="cb-price">₹{form.price}</span>}
+                </div>
+                <div className="cb-event-body">
+                  <h3 className="cb-event-title">{form.title || "Event title"}</h3>
+                  <span className="cb-event-meta">{form.dateTime ? formatDateTime(form.dateTime) : "Date & time"}</span>
+                  <span className="cb-event-meta text-truncate">{form.venue || "Venue"}</span>
+                </div>
+              </article>
+            </div>
           </div>
         </div>
 
@@ -165,6 +202,6 @@ export default function EventForm() {
           <Link className="btn btn-outline-secondary" to="/owner/dashboard">Cancel</Link>
         </div>
       </form>
-    </>
+    </div>
   );
 }
