@@ -474,3 +474,10 @@ main.container > * { animation: cb-fade-up 0.45s var(--cb-ease) both; }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 575.98px) {
+  .cb-stat { padding: 0.8rem 0.75rem; }
+  .cb-stat-label { font-size: 0.62rem; letter-spacing: 0.04em; }
+  .cb-stat-value { font-size: 1.25rem; }
+  .cb-stat-value small { display: block; }
+}
