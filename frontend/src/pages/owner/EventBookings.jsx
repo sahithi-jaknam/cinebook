@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getEventBookings, getMyEvent } from "../../api/ownerApi";
 import { errorMessage, imageUrl } from "../../api/axios";
 import { formatDateTime, typeLabel } from "./eventLabels";
+import "./owner.css";
 
 const money = (n) => "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 });
 
@@ -25,14 +26,22 @@ export default function EventBookings() {
   }, [id]);
 
   if (loading) {
-    return <div className="text-center py-5"><div className="spinner-border" role="status" /></div>;
+    return (
+      <div className="cb-page">
+        <div className="cb-skeleton cb-skeleton-line" style={{ width: "30%", height: "2rem" }} />
+        <div className="row g-3 my-3">
+          {[0, 1, 2].map((i) => <div className="col-4" key={i}><div className="cb-skeleton" style={{ height: 90 }} /></div>)}
+        </div>
+        <div className="cb-skeleton" style={{ height: 200 }} />
+      </div>
+    );
   }
   if (error) {
     return (
-      <>
+      <div className="cb-page">
         <div className="alert alert-danger">{error}</div>
-        <Link to="/owner/dashboard">&larr; Back to dashboard</Link>
-      </>
+        <Link to="/owner/dashboard" className="cb-back-link">&larr; Back to dashboard</Link>
+      </div>
     );
   }
 
@@ -41,10 +50,10 @@ export default function EventBookings() {
   const revenue = bookings.reduce((sum, b) => sum + b.totalAmount, 0);
 
   return (
-    <>
-      <Link to="/owner/dashboard" className="d-inline-block mb-3">&larr; Back to dashboard</Link>
+    <div className="cb-page">
+      <Link to="/owner/dashboard" className="cb-back-link mb-3">&larr; Back to dashboard</Link>
 
-      <div className="d-flex gap-3 align-items-center mb-4">
+      <div className="d-flex gap-3 align-items-center mb-4 mt-3">
         <img className="poster-thumb" src={imageUrl(event.imagePath)} alt={event.title} />
         <div>
           <h2 className="mb-1">{event.title}</h2>
@@ -54,32 +63,32 @@ export default function EventBookings() {
         </div>
       </div>
 
-      <div className="row g-3 mb-4">
-        <div className="col-sm-4">
-          <div className="card card-body text-center">
-            <div className="text-muted small">Bookings</div>
-            <div className="fs-3 fw-bold">{bookings.length}</div>
+      <div className="row g-3 mb-4 cb-stagger">
+        <div className="col-4">
+          <div className="cb-card cb-stat">
+            <div className="cb-stat-label">Bookings</div>
+            <div className="cb-stat-value">{bookings.length}</div>
           </div>
         </div>
-        <div className="col-sm-4">
-          <div className="card card-body text-center">
-            <div className="text-muted small">Tickets sold</div>
-            <div className="fs-3 fw-bold">{ticketsSold} <small className="fs-6 text-muted">/ {totalSeats}</small></div>
+        <div className="col-4">
+          <div className="cb-card cb-stat">
+            <div className="cb-stat-label">Tickets sold</div>
+            <div className="cb-stat-value">{ticketsSold} <small className="fs-6 text-muted">/ {totalSeats}</small></div>
           </div>
         </div>
-        <div className="col-sm-4">
-          <div className="card card-body text-center">
-            <div className="text-muted small">Revenue</div>
-            <div className="fs-3 fw-bold">{money(revenue)}</div>
+        <div className="col-4">
+          <div className="cb-card cb-stat">
+            <div className="cb-stat-label">Revenue</div>
+            <div className="cb-stat-value">{money(revenue)}</div>
           </div>
         </div>
       </div>
 
       {bookings.length === 0 ? (
-        <div className="card card-body text-center py-5 text-muted">No bookings yet.</div>
+        <div className="cb-card cb-empty"><h5>No bookings yet</h5><p className="mb-0">Bookings for this event will appear here.</p></div>
       ) : (
         <div className="table-responsive card">
-          <table className="table align-middle mb-0">
+          <table className="table align-middle mb-0 cb-bookings-table">
             <thead className="table-light">
               <tr>
                 <th>Booking #</th>
@@ -95,7 +104,7 @@ export default function EventBookings() {
                   <td>{b.userName}</td>
                   <td>
                     {b.seats.map((s) => (
-                      <span key={s} className="badge bg-secondary me-1">{s}</span>
+                      <span key={s} className="badge bg-danger me-1">{s}</span>
                     ))}
                   </td>
                   <td className="text-end">{money(b.totalAmount)}</td>
@@ -112,6 +121,6 @@ export default function EventBookings() {
           </table>
         </div>
       )}
-    </>
+    </div>
   );
 }
