@@ -258,3 +258,50 @@
   .cb-detail-facts { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   .cb-book-btn { width: 100%; }
 }
+
+/* ---------- My Bookings ticket cards ---------- */
+.cb-ticket-card {
+  display: flex;
+  align-items: stretch;
+  background: var(--cb-card);
+  border: 1px solid var(--cb-border);
+  border-radius: var(--cb-radius);
+  overflow: hidden;
+  box-shadow: var(--cb-shadow);
+  transition: transform 0.3s var(--cb-ease), border-color 0.3s;
+}
+.cb-ticket-card:hover { transform: translateY(-3px); border-color: rgba(var(--cb-accent-rgb), 0.3); }
+.cb-ticket-card.cancelled { opacity: 0.6; }
+.cb-ticket-card.cancelled .cb-ticket-card-poster { filter: grayscale(1); }
+.cb-ticket-card-poster { width: 96px; flex: none; object-fit: cover; align-self: stretch; min-height: 140px; }
+.cb-ticket-card-main { flex: 1; padding: 1rem 1.25rem; min-width: 0; }
+.cb-ticket-card-stub {
+  position: relative;
+  flex: 0 0 200px;
+  padding: 1rem 1.25rem;
+  border-left: 2px dashed var(--cb-border-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.cb-ticket-card-stub::before,
+.cb-ticket-card-stub::after {
+  content: "";
+  position: absolute;
+  left: -12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--cb-bg);
+  border: 1px solid var(--cb-border);
+}
+.cb-ticket-card-stub::before { top: -12px; }
+.cb-ticket-card-stub::after { bottom: -12px; }
+.cb-ticket-card-total { font-size: 1.4rem; font-weight: 800; color: #fbbf24; }
+@media (max-width: 575.98px) {
+  .cb-ticket-card { flex-wrap: wrap; }
+  .cb-ticket-card-poster { width: 80px; min-height: 120px; }
+  .cb-ticket-card-main { padding: 0.85rem; }
+  .cb-ticket-card-stub { flex: 1 1 100%; border-left: 0; border-top: 2px dashed var(--cb-border-strong); }
+  .cb-ticket-card-stub::before, .cb-ticket-card-stub::after { display: none; }
+}
