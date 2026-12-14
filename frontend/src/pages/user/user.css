@@ -178,3 +178,14 @@
 @media (max-width: 575.98px) {
   .cb-lang { flex: 1 1 100%; }
 }
+
+/* Booking steps indicator */
+.cb-steps { display: flex; gap: 0.4rem; }
+.cb-steps span {
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cb-border-strong);
+  font-weight: 600;
+}
+.cb-steps span.active { color: #fff; background-image: var(--cb-gradient); border-color: transparent; }
+.cb-steps span.done { color: #34d399; border-color: rgba(16, 185, 129, 0.4); }
