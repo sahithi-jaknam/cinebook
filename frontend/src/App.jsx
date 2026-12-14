@@ -6,16 +6,10 @@ import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import EventForm from "./pages/owner/EventForm";
-
-// TEMP: replaced by Nithin's Home page (src/pages/user/Home) once his PR is merged.
-function HomePlaceholder() {
-  return (
-    <div className="text-center py-5">
-      <h1>🎬 CineBook</h1>
-      <p className="lead">Movies, comedy shows and more. Browse events coming soon.</p>
-    </div>
-  );
-}
+import Home from "./pages/user/Home";
+import EventDetails from "./pages/user/EventDetails";
+import BookSeats from "./pages/user/BookSeats";
+import MyBookings from "./pages/user/MyBookings";
 
 export default function App() {
   return (
@@ -24,9 +18,15 @@ export default function App() {
         <Navbar />
         <main className="container pb-5">
           <Routes>
-            <Route path="/" element={<HomePlaceholder />} />
+            <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+
+            <Route path="/events/:id" element={<EventDetails />} />
+            <Route path="/events/:id/seats"
+                   element={<ProtectedRoute><BookSeats /></ProtectedRoute>} />
+            <Route path="/my-bookings"
+                   element={<ProtectedRoute><MyBookings /></ProtectedRoute>} />
 
             <Route path="/owner/dashboard"
                    element={<ProtectedRoute role="OWNER"><OwnerDashboard /></ProtectedRoute>} />
