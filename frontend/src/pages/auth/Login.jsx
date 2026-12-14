@@ -3,12 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { login as loginApi } from "../../api/authApi";
 import { errorMessage } from "../../api/axios";
 import { useAuth } from "../../context/AuthContext";
+import AuthLayout from "./AuthLayout";
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState("");
+  const [errorCount, setErrorCount] = useState(0);
   const [loading, setLoading] = useState(false);
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -23,39 +26,41 @@ export default function Login() {
       navigate(data.role === "OWNER" ? "/owner/dashboard" : "/", { replace: true });
     } catch (err) {
       setError(errorMessage(err, "Login failed"));
+      setErrorCount((c) => c + 1);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="row justify-content-center">
-      <div className="col-sm-10 col-md-6 col-lg-4">
-        <div className="card shadow-sm">
-          <div className="card-body p-4">
-            <h3 className="card-title mb-4 text-center">Login</h3>
-            {error && <div className="alert alert-danger py-2">{error}</div>}
-            <form onSubmit={onSubmit} noValidate>
-              <div className="mb-3">
-                <label className="form-label" htmlFor="email">Email</label>
-                <input id="email" name="email" type="email" className="form-control"
-                       value={form.email} onChange={onChange} required autoFocus />
-              </div>
-              <div className="mb-3">
-                <label className="form-label" htmlFor="password">Password</label>
-                <input id="password" name="password" type="password" className="form-control"
-                       value={form.password} onChange={onChange} required />
-              </div>
-              <button className="btn btn-primary w-100" disabled={loading}>
-                {loading ? "Logging in..." : "Login"}
-              </button>
-            </form>
-            <p className="text-center mt-3 mb-0">
-              New here? <Link to="/signup">Create an account</Link>
-            </p>
+    <AuthLayout title="Welcome back to the show." tagline="Log in to grab your seats or manage your events.">
+      <h3 className="mb-1">Login</h3>
+      <p className="text-muted mb-4">Good to see you again.</p>
+      {error && <div key={errorCount} className="alert alert-danger py-2 cb-shake" role="alert">{error}</div>}
+      <form onSubmit={onSubmit} noValidate>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="email">Email</label>
+          <input id="email" name="email" type="email" className="form-control" autoComplete="email"
+                 placeholder="you@example.com" value={form.email} onChange={onChange} required autoFocus />
+        </div>
+        <div className="mb-4">
+          <label className="form-label" htmlFor="password">Password</label>
+          <div className="cb-pw">
+            <input id="password" name="password" type={showPw ? "text" : "password"} className="form-control"
+                   autoComplete="current-password" placeholder="••••••" value={form.password} onChange={onChange} required />
+            <button type="button" className="cb-pw-toggle" onClick={() => setShowPw((s) => !s)}
+                    aria-label={showPw ? "Hide password" : "Show password"}>
+              {showPw ? "Hide" : "Show"}
+            </button>
           </div>
         </div>
-      </div>
-    </div>
+        <button type="submit" className="btn btn-primary w-100 py-2" disabled={loading}>
+          {loading ? <><span className="spinner-border spinner-border-sm me-2" role="status" />Logging in...</> : "Login"}
+        </button>
+      </form>
+      <p className="text-center text-muted mt-4 mb-0">
+        New here? <Link to="/signup">Create an account</Link>
+      </p>
+    </AuthLayout>
   );
 }

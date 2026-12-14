@@ -3,6 +3,7 @@ package com.cinebook.owner;
 import com.cinebook.common.CurrentUser;
 import com.cinebook.model.Event;
 import com.cinebook.owner.dto.EventForm;
+import com.cinebook.owner.dto.OwnerBookingDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -24,10 +25,13 @@ import java.util.List;
 public class OwnerEventController {
 
     private final OwnerEventService ownerEventService;
+    private final OwnerBookingService ownerBookingService;
     private final CurrentUser currentUser;
 
-    public OwnerEventController(OwnerEventService ownerEventService, CurrentUser currentUser) {
+    public OwnerEventController(OwnerEventService ownerEventService, OwnerBookingService ownerBookingService,
+                                CurrentUser currentUser) {
         this.ownerEventService = ownerEventService;
+        this.ownerBookingService = ownerBookingService;
         this.currentUser = currentUser;
     }
 
@@ -56,5 +60,11 @@ public class OwnerEventController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         ownerEventService.delete(id, currentUser.get());
+    }
+
+    /** List of {bookingId, userName, seats[], totalAmount} for confirmed bookings of my event. */
+    @GetMapping("/{id}/bookings")
+    public List<OwnerBookingDto> bookings(@PathVariable Long id) {
+        return ownerBookingService.bookingsForEvent(id, currentUser.get());
     }
 }
