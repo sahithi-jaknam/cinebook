@@ -56,6 +56,8 @@ export default function BookSeats() {
         setSelected([]);
         await loadSeats();
         setStep("select");
+      } else if (status === 401) {
+        setError("Please log in again to complete your booking.");
       } else {
         setError("Payment failed. Please try again.");
       }

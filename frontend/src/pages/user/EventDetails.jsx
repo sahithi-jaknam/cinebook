@@ -15,6 +15,14 @@ export default function EventDetails() {
       .catch(() => setError("Event not found"));
   }, [id]);
 
+  const bookSeats = () => {
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
+    navigate("/events/" + event.id + "/seats");
+  };
+
   if (error)
     return (
       <div className="container py-4" style={{ textAlign: "left" }}>
@@ -43,10 +51,7 @@ export default function EventDetails() {
           <p className="mb-1"><strong>When:</strong> {formatDateTime(event.dateTime)}</p>
           <p className="mb-3"><strong>Price:</strong> ₹{event.price} per seat</p>
           <p>{event.description}</p>
-          <button
-            className="btn btn-danger btn-lg mt-2"
-            onClick={() => navigate("/events/" + event.id + "/seats")}
-          >
+          <button className="btn btn-danger btn-lg mt-2" onClick={bookSeats}>
             Book seats
           </button>
         </div>
