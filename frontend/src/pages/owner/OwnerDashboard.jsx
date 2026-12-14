@@ -72,6 +72,7 @@ export default function OwnerDashboard() {
                   <td className="text-end">₹{e.price}</td>
                   <td className="text-end">{e.rows * e.seatsPerRow}</td>
                   <td className="text-end text-nowrap">
+                    <Link className="btn btn-sm btn-outline-primary me-2" to={`/owner/events/${e.id}/bookings`}>Bookings</Link>
                     <Link className="btn btn-sm btn-outline-secondary me-2" to={`/owner/events/${e.id}/edit`}>Edit</Link>
                     <button className="btn btn-sm btn-outline-danger" onClick={() => onDelete(e)}>Delete</button>
                   </td>

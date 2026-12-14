@@ -6,6 +6,7 @@ import Login from "./pages/auth/Login";
 import Signup from "./pages/auth/Signup";
 import OwnerDashboard from "./pages/owner/OwnerDashboard";
 import EventForm from "./pages/owner/EventForm";
+import EventBookings from "./pages/owner/EventBookings";
 import Home from "./pages/user/Home";
 import EventDetails from "./pages/user/EventDetails";
 import BookSeats from "./pages/user/BookSeats";
@@ -34,6 +35,8 @@ export default function App() {
                    element={<ProtectedRoute role="OWNER"><EventForm /></ProtectedRoute>} />
             <Route path="/owner/events/:id/edit"
                    element={<ProtectedRoute role="OWNER"><EventForm /></ProtectedRoute>} />
+            <Route path="/owner/events/:id/bookings"
+                   element={<ProtectedRoute role="OWNER"><EventBookings /></ProtectedRoute>} />
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
